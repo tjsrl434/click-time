@@ -1,0 +1,221 @@
+﻿<!doctype html>
+<html lang="ko">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>반응속도 테스트</title>
+        <link rel="stylesheet" href="./style.css" />
+        <script src="./app.js" defer></script>
+    </head>
+    <body>
+        <main>
+            <section
+                id="welcome"
+                class="welcome"
+                aria-labelledby="welcome-title"
+            >
+                <div class="welcome-card panel">
+                    <svg class="pulse" viewBox="0 0 360 70" aria-hidden="true">
+                        <path
+                            d="M0 40H130L145 27L160 58L179 6L196 64L211 31L222 40H351"
+                        />
+                        <circle cx="351" cy="40" r="4" />
+                    </svg>
+                    <h1 id="welcome-title">Click Time</h1>
+                    <p>
+                        화면이 <strong>초록색</strong>으로 바뀌면 빠르게
+                        반응하기<br />나의 반응속도는 상위 몇% 일까?<br />클릭,
+                        터치 또는 스페이스바로 측정할 수 있어요.
+                    </p>
+                    <form id="profile-form" class="profile-form">
+                        <label for="nickname"
+                            >Nickname
+                            <input
+                                id="nickname"
+                                name="nickname"
+                                type="text"
+                                maxlength="20"
+                                autocomplete="nickname"
+                                placeholder="Nickname"
+                                required
+                            />
+                        </label>
+                        <label for="age"
+                            >Age (18~65)
+                            <input
+                                id="age"
+                                name="age"
+                                type="number"
+                                min="18"
+                                max="65"
+                                inputmode="numeric"
+                                placeholder="Age"
+                                required
+                            />
+                        </label>
+                        <button type="submit">측정하기</button>
+                    </form>
+                    <p
+                        id="nickname-status"
+                        role="status"
+                        style="margin-top: 10px"
+                        hidden
+                    ></p>
+                </div>
+            </section>
+
+            <div id="test-app" hidden>
+                <header class="test-header">
+                    <div>
+                        <h1>Click Time</h1>
+                        <p id="profile-info"></p>
+                    </div>
+                    <button
+                        id="change-profile"
+                        class="secondary-button"
+                        type="button"
+                    >
+                        정보 변경
+                    </button>
+                </header>
+                <section class="arena" aria-label="반응속도 측정">
+                    <div class="arena-grid">
+                        <button id="target" data-phase="idle" type="button">
+                            <span id="prompt" aria-live="polite"
+                                >테스트 준비</span
+                            >
+                            <span id="hint"
+                                >이곳을 누르거나 스페이스바로 시작하세요</span
+                            >
+                        </button>
+                        <div class="timer">
+                            <span id="clock-label">경과 시간</span
+                            ><strong id="clock" role="timer">0 ms</strong>
+                        </div>
+                    </div>
+                </section>
+                <section class="records" aria-labelledby="records-title">
+                    <h2 id="records-title">내 기록</h2>
+                    <dl class="stats">
+                        <div>
+                            <dt>최고 기록</dt>
+                            <dd id="best">—</dd>
+                        </div>
+                        <div>
+                            <dt>평균 기록</dt>
+                            <dd id="average">—</dd>
+                        </div>
+                        <div>
+                            <dt>테스트 횟수</dt>
+                            <dd id="count">0회</dd>
+                        </div>
+                    </dl>
+                    <p id="storage" role="status" hidden>
+                        기록을 저장할 수 없어 이 페이지를 닫으면 사라질 수
+                        있습니다.
+                    </p>
+                    <section class="panel leaderboard" aria-label="참여자 랭킹">
+                        <h2>Ranking</h2>
+                        <p id="candidate"></p>
+                        <p class="note">
+                            등록 시 최근 5회 기록을 전송합니다. 닉네임, 연령대,
+                            5회 평균과 최고 기록이 등록됩니다.
+                        </p>
+                        <div class="actions">
+                            <button
+                                type="button"
+                                class="secondary-button"
+                                id="publish"
+                                disabled
+                            >
+                                랭킹 등록
+                            </button>
+                            <button
+                                type="button"
+                                class="secondary-button"
+                                id="refresh"
+                            >
+                                새로고침
+                            </button>
+                        </div>
+                        <p id="boardStatus" role="status"></p>
+                        <div
+                            class="rank-tabs"
+                            role="tablist"
+                            aria-label="랭킹 기준"
+                        >
+                            <button
+                                type="button"
+                                role="tab"
+                                id="avgTab"
+                                aria-selected="true"
+                                aria-controls="rankPanel"
+                            >
+                                5회 평균 TOP10
+                            </button>
+                            <button
+                                type="button"
+                                role="tab"
+                                id="bestTab"
+                                aria-selected="false"
+                                aria-controls="rankPanel"
+                                tabindex="-1"
+                            >
+                                최고 기록 TOP10
+                            </button>
+                        </div>
+                        <div
+                            class="record-table-wrap"
+                            id="rankPanel"
+                            role="tabpanel"
+                            aria-labelledby="avgTab"
+                            tabindex="0"
+                        >
+                            <table
+                                class="record-table"
+                                aria-label="참여자 상위 10명"
+                            >
+                                <thead>
+                                    <tr>
+                                        <th>순위</th>
+                                        <th>닉네임</th>
+                                        <th>연령대</th>
+                                        <th>5회 평균</th>
+                                        <th>최고 기록</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="leaders"></tbody>
+                            </table>
+                        </div>
+                    </section>
+                    <figure id="trend" class="panel" hidden>
+                        <figcaption>
+                            최근 기록 (ms)
+                            <span>왼쪽부터 측정 순서 · 낮을수록 빠름</span>
+                        </figcaption>
+                        <ol id="bars"></ol>
+                    </figure>
+                    <details class="panel record-panel" open>
+                        <summary>전체 기록 보기</summary>
+                        <div class="record-table-wrap">
+                            <table class="record-table">
+                                <thead>
+                                    <tr>
+                                        <th>닉네임</th>
+                                        <th>나이</th>
+                                        <th>연령대</th>
+                                        <th>반응시간</th>
+                                        <th>연령대 상위(추정)</th>
+                                        <th>연령대 평균</th>
+                                        <th>평균과의 차이</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="record-list"></tbody>
+                            </table>
+                        </div>
+                    </details>
+                </section>
+            </div>
+        </main>
+    </body>
+</html>
